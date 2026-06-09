@@ -4,35 +4,29 @@ import google.generativeai as genai
 
 app = Flask(__name__)
 
-# Configure API Key
+# Ensure your GEMINI_API_KEY is in Render Environment Variables
 genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
 model = genai.GenerativeModel("gemini-1.5-flash")
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
     try:
-        img = request.data
-        if not img:
-            return "No image received", 400
-
-        prompt = """
-        Return ONLY ONE LETTER:
-        A = safe scene
-        B = person detected
-        C = obstacle nearby
-        D = danger
-        E = text/sign detected
-        """
-
+        img_data = request.data
+        if not img_data or len(img_data) == 0:
+            return "Empty image", 400
+            
+        prompt = "Analyze the image. Return ONLY one letter: A, B, C, D, or E."
+        
         response = model.generate_content([
             prompt,
-            {"mime_type": "image/jpeg", "data": img}
+            {"mime_type": "image/jpeg", "data": img_data}
         ])
-
-        return response.text.strip()
+        
+        # Return plain text and strip whitespace
+        return response.text.strip(), 200
+        
     except Exception as e:
-        # This will print the actual error to your Render Logs tab
-        print(f"CRITICAL ERROR: {e}")
+        print(f"Server Error: {str(e)}")
         return str(e), 500
 
 @app.route("/")
