@@ -6,7 +6,11 @@ app = Flask(__name__)
 
 # Ensure your GEMINI_API_KEY is in Render Environment Variables
 genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
-model = genai.GenerativeModel("gemini-1.5-flash")
+# OLD:
+# model = genai.GenerativeModel("gemini-1.5-flash")
+
+# NEW (Try this first):
+model = genai.GenerativeModel("gemini-3.5-flash")
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
